@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install pip-audit
-        run: pip install --only-binary :all: pip-audit==2.9.0
+        run: "pip install --only-binary :all: pip-audit==2.9.0"
       # Fails on any known vulnerability in the backend's dependencies.
       - name: pip-audit
         run: pip-audit -r requirements.txt
