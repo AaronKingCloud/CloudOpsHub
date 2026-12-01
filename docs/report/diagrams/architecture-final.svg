@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- CloudOps Hub final architecture. Source of architecture-final.png (rendered at 3x). Edit in any SVG editor. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" width="1600" height="980" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" role="img" aria-label="CloudOps Hub final architecture">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#6b6b66"/>
+    </marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#2f7bd9"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#2e8b57"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#a3a39c;stroke-width:1.4}
+      .t{font-weight:600;fill:#1f1f1f;text-anchor:middle}
+      .s{font-size:12.5px;fill:#5f5f5a;text-anchor:middle}
+      .grp{font-size:13px;font-weight:600;fill:#55554f}
+      .lbl{font-size:12px;fill:#55554f}
+      .ln{fill:none;stroke:#6b6b66;stroke-width:1.6}
+      .lnb{fill:none;stroke:#2f7bd9;stroke-width:2}
+      .lng{fill:none;stroke:#2e8b57;stroke-width:1.6;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect width="1600" height="980" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text x="30" y="42" font-size="24" font-weight="700" fill="#1f1f1f">CloudOps Hub: final architecture</text>
+  <text x="30" y="68" font-size="14" fill="#5f5f5a">Every request enters through CloudFront over HTTPS. One server runs both containers. Everything in AWS is created by Terraform.</text>
+
+  <!-- ===== Groups ===== -->
+  <!-- Main AWS account -->
+  <rect x="540" y="96" width="715" height="790" rx="12" fill="#f6f5f1" stroke="#a3a39c" stroke-width="1.4"/>
+  <text x="560" y="122" class="grp">Main AWS account · us-east-2 · all created by Terraform</text>
+  <!-- VPC -->
+  <rect x="558" y="136" width="679" height="352" rx="10" fill="#efeee9" stroke="#a3a39c" stroke-width="1.2"/>
+  <text x="576" y="158" class="grp">VPC · public subnet · security group allows only CloudFront on port 80 (no SSH)</text>
+  <!-- EC2 -->
+  <rect x="580" y="172" width="635" height="298" rx="10" fill="none" stroke="#8a8a83" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="598" y="194" class="grp">EC2 t3.micro · Amazon Linux 2023 · Docker Compose · Elastic IP · IMDSv2 · managed through SSM</text>
+
+  <!-- Monitored accounts -->
+  <rect x="1290" y="136" width="285" height="352" rx="12" fill="#eef6f0" stroke="#7fb393" stroke-width="1.4"/>
+  <text x="1308" y="162" class="grp">Monitored AWS accounts</text>
+
+  <!-- ===== Arrows (drawn first, boxes on top) ===== -->
+  <!-- Browser / agent -> CloudFront -->
+  <path class="lnb" d="M250 206H298" marker-end="url(#ab)"/>
+  <path class="lnb" d="M250 316H298" marker-end="url(#ab)"/>
+  <!-- CloudFront -> Frontend -->
+  <path class="lnb" d="M500 262H598" marker-end="url(#ab)"/>
+  <!-- Frontend -> Backend -->
+  <path class="lnb" d="M790 262H838" marker-end="url(#ab)"/>
+  <text x="814" y="252" class="lbl" text-anchor="middle">/api</text>
+  <!-- Backend -> data disk -->
+  <path class="ln" d="M933 302V358" marker-end="url(#a)"/>
+  <!-- Data disk -> snapshots -->
+  <path class="ln" d="M933 438V528" marker-end="url(#a)"/>
+  <!-- deploy.sh -> ECR (pull) -->
+  <path class="ln" d="M695 528V440" marker-end="url(#a)"/>
+  <text x="703" y="500" class="lbl">pull images</text>
+  <!-- Backend -> monitored accounts -->
+  <path class="lng" d="M1028 236H1306" marker-end="url(#ag)"/>
+  <text x="1120" y="226" class="lbl" text-anchor="middle" fill="#2e8b57">AssumeRole, external ID</text>
+  <!-- Backend -> SNS (critical alerts) -->
+  <path class="ln" d="M1028 286H1226V712H1188" marker-end="url(#a)"/>
+  <text x="1046" y="306" class="lbl">critical alerts</text>
+  <!-- CloudWatch -> SNS -->
+  <path class="ln" d="M1117 608V688" marker-end="url(#a)"/>
+  <text x="1125" y="654" class="lbl">3 alarms</text>
+  <!-- SNS -> team email -->
+  <path class="ln" d="M1188 748H1298" marker-end="url(#a)"/>
+  <!-- GitHub -> ECR (push) -->
+  <path class="ln" d="M250 568H598" marker-end="url(#a)"/>
+  <text x="270" y="558" class="lbl">build and push images (OIDC, no stored keys)</text>
+  <!-- GitHub -> deploy.sh via SSM Run Command -->
+  <path class="ln" d="M150 528V398H598" marker-end="url(#a)"/>
+  <text x="270" y="388" class="lbl">deploy on merge: SSM Run Command</text>
+
+  <!-- ===== Left column ===== -->
+  <g><rect class="box" x="30" y="166" width="220" height="80" rx="10"/>
+    <text x="140" y="198" class="t">Browser</text>
+    <text x="140" y="220" class="s">admin · operator · viewer</text></g>
+  <g><rect class="box" x="30" y="276" width="220" height="80" rx="10"/>
+    <text x="140" y="306" class="t">Metrics agent</text>
+    <text x="140" y="326" class="s">Windows / Linux, every 60 s</text>
+    <text x="140" y="343" class="s">per-device key</text></g>
+  <g><rect class="box" x="30" y="528" width="220" height="150" rx="10"/>
+    <text x="140" y="560" class="t">GitHub</text>
+    <text x="140" y="584" class="s">PR checks: tests, lint, build,</text>
+    <text x="140" y="602" class="s">SonarCloud, pip/npm audit,</text>
+    <text x="140" y="620" class="s">secret scan, Dependabot</text>
+    <text x="140" y="644" class="s">Deploy workflow on merge</text>
+    <text x="140" y="662" class="s">to main</text></g>
+
+  <!-- CloudFront -->
+  <g><rect x="298" y="166" width="202" height="190" rx="10" fill="#e8f1fc" stroke="#2f7bd9" stroke-width="2"/>
+    <text x="399" y="222" class="t" font-size="17">CloudFront</text>
+    <text x="399" y="250" class="s" fill="#1f1f1f">HTTPS (HTTP redirects)</text>
+    <text x="399" y="270" class="s" fill="#1f1f1f">IP allowlist function</text>
+    <text x="399" y="290" class="s" fill="#1f1f1f">one origin: the server</text>
+    <text x="399" y="318" class="s">*.cloudfront.net certificate</text></g>
+
+  <!-- ===== Inside EC2 ===== -->
+  <g><rect class="box" x="600" y="222" width="190" height="80" rx="10"/>
+    <text x="695" y="250" class="t">Frontend</text>
+    <text x="695" y="270" class="s">nginx + React (Vite)</text>
+    <text x="695" y="288" class="s">CSP + security headers</text></g>
+  <g><rect class="box" x="840" y="222" width="186" height="80" rx="10"/>
+    <text x="933" y="250" class="t">Backend</text>
+    <text x="933" y="270" class="s">FastAPI · JWT roles</text>
+    <text x="933" y="288" class="s">alert checker (60 s)</text></g>
+  <g><rect class="box" x="600" y="358" width="190" height="80" rx="10"/>
+    <text x="695" y="388" class="t">deploy.sh</text>
+    <text x="695" y="408" class="s">health check +</text>
+    <text x="695" y="425" class="s">automatic rollback</text></g>
+  <g><rect class="box" x="840" y="358" width="186" height="80" rx="10"/>
+    <text x="933" y="388" class="t">Data disk (EBS)</text>
+    <text x="933" y="408" class="s">SQLite: users + devices,</text>
+    <text x="933" y="425" class="s">metrics, alerts</text></g>
+  <g><rect class="box" x="1048" y="358" width="140" height="80" rx="10" fill="#fafaf7"/>
+    <text x="1118" y="388" class="t" font-size="14">Container logs</text>
+    <text x="1118" y="408" class="s">awslogs driver</text>
+    <text x="1118" y="425" class="s">→ CloudWatch</text></g>
+
+  <!-- ===== AWS services below the VPC ===== -->
+  <g><rect class="box" x="600" y="528" width="190" height="80" rx="10"/>
+    <text x="695" y="560" class="t">ECR</text>
+    <text x="695" y="582" class="s">backend + frontend images</text></g>
+  <g><rect class="box" x="840" y="528" width="186" height="80" rx="10"/>
+    <text x="933" y="560" class="t">Daily snapshots</text>
+    <text x="933" y="582" class="s">Data Lifecycle Manager, 7 days</text></g>
+  <g><rect class="box" x="1048" y="528" width="140" height="80" rx="10"/>
+    <text x="1118" y="556" class="t">CloudWatch</text>
+    <text x="1118" y="576" class="s">logs (7 days)</text>
+    <text x="1118" y="593" class="s">app health · 5xx · status</text></g>
+
+  <g><rect class="box" x="600" y="648" width="190" height="80" rx="10"/>
+    <text x="695" y="676" class="t">SSM Parameter Store</text>
+    <text x="695" y="696" class="s">JWT key, encrypted passwords,</text>
+    <text x="695" y="713" class="s">image tag, account list</text></g>
+  <g><rect class="box" x="840" y="648" width="186" height="80" rx="10"/>
+    <text x="933" y="676" class="t">IAM</text>
+    <text x="933" y="696" class="s">GitHub OIDC deploy role</text>
+    <text x="933" y="713" class="s">server role (least privilege)</text></g>
+  <g><rect class="box" x="1048" y="688" width="140" height="80" rx="10"/>
+    <text x="1118" y="720" class="t">SNS</text>
+    <text x="1118" y="742" class="s">alert emails</text></g>
+
+  <g><rect class="box" x="600" y="768" width="190" height="80" rx="10"/>
+    <text x="695" y="798" class="t">AWS Budgets</text>
+    <text x="695" y="820" class="s">$10/month, emails at $5 / $10</text></g>
+  <g><rect class="box" x="840" y="768" width="186" height="80" rx="10"/>
+    <text x="933" y="796" class="t">Terraform state (S3)</text>
+    <text x="933" y="816" class="s">versioned, encrypted,</text>
+    <text x="933" y="833" class="s">HTTPS-only</text></g>
+
+  <!-- ===== Monitored accounts contents ===== -->
+  <g><rect class="box" x="1308" y="180" width="250" height="96" rx="10"/>
+    <text x="1433" y="210" class="t">Main account</text>
+    <text x="1433" y="232" class="s">read through the server role</text>
+    <text x="1433" y="252" class="s">(us-east-2)</text></g>
+  <g><rect class="box" x="1308" y="292" width="250" height="96" rx="10"/>
+    <text x="1433" y="322" class="t">Team members' accounts</text>
+    <text x="1433" y="344" class="s">CloudOpsHubReadOnly role,</text>
+    <text x="1433" y="364" class="s">external ID, any region</text></g>
+  <text x="1433" y="420" class="s" fill="#2e8b57">Shown on the AWS Cloud page:</text>
+  <text x="1433" y="440" class="s" fill="#2e8b57">EC2 instances, CPU from CloudWatch,</text>
+  <text x="1433" y="460" class="s" fill="#2e8b57">month cost + forecast (Cost Explorer)</text>
+
+  <!-- Team email -->
+  <g><rect class="box" x="1298" y="708" width="260" height="80" rx="10"/>
+    <text x="1428" y="740" class="t">Team email</text>
+    <text x="1428" y="762" class="s">critical device alerts + alarms</text></g>
+
+  <!-- Legend -->
+  <g font-size="12.5" fill="#55554f">
+    <path class="lnb" d="M30 930H70" marker-end="url(#ab)"/><text x="80" y="934">user and agent traffic (HTTPS to CloudFront)</text>
+    <path class="ln" d="M420 930H460" marker-end="url(#a)"/><text x="470" y="934">deploy, data and alert paths</text>
+    <path class="lng" d="M720 930H760" marker-end="url(#ag)"/><text x="770" y="934">read-only cross-account monitoring</text>
+    <text x="1060" y="934">No long-lived AWS keys anywhere: OIDC for GitHub, IAM roles for the server.</text>
+  </g>
+</svg>
