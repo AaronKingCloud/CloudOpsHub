@@ -16,10 +16,12 @@ async def lifespan(app: FastAPI):
     init_db()
     init_app_db()
     checker = asyncio.create_task(run_alert_checker())
-    yield
-    checker.cancel()
-    with suppress(asyncio.CancelledError):
-        await checker
+    try:
+        yield
+    finally:
+        checker.cancel()
+        with suppress(asyncio.CancelledError):
+            await checker
 
 
 app = FastAPI(

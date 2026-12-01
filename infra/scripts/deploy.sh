@@ -28,7 +28,7 @@ healthy() {
   for _ in $(seq 1 24); do
     backend="$(docker inspect -f '{{.State.Health.Status}}' cloudops-backend 2>/dev/null)"
     frontend="$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)"
-    [ "$backend" = "healthy" ] && [ "$frontend" = "200" ] && return 0
+    [[ "$backend" = "healthy" ]] && [[ "$frontend" = "200" ]] && return 0
     sleep 5
   done
   echo "health check failed (backend=$backend, frontend=$frontend)"
@@ -51,7 +51,7 @@ echo "Deploy of $NEW_TAG failed: rolling back to $PREV_TAG ($PREV_COMMIT)"
 cd "$APP_DIR" && git checkout -q --force "$PREV_COMMIT"
 cd "$APP_DIR/infra" || exit 1
 set_tag "$PREV_TAG"
-if [ "$PREV_TAG" = "local" ]; then
+if [[ "$PREV_TAG" = "local" ]]; then
   $COMPOSE up -d --build
 else
   $COMPOSE pull backend frontend && $COMPOSE up -d --no-build

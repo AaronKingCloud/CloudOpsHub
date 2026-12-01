@@ -16,7 +16,7 @@ function DevicesPage() {
   // Set by the device page after a delete, shown once.
   const [deleted] = useState(() => (location.state as { deleted?: string } | null)?.deleted);
   useEffect(() => {
-    if (location.state) navigate(location.pathname, { replace: true, state: null });
+    if (location.state) void navigate(location.pathname, { replace: true, state: null });
   }, [location.pathname, location.state, navigate]);
 
   return (
